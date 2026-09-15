@@ -67,9 +67,16 @@ On your second device (or a separate terminal pointing to the Laptop's IP):
 * **Active IPS Logic:** Moves beyond simple detection by implementing a feedback loop that triggers "BLOCK" commands based on model probability.
 
 
-
 ## 🛠️ Tech Stack
 * **AI/ML:** XGBoost, Scikit-learn, SMOTE (Imbalanced-learn)
 * **Communication:** Paho-MQTT, Flask-SocketIO
 * **Backend:** Flask, Python Threading
 * **Data:** Pandas, NumPy
+
+## 👥 Team & Contributors
+This project was developed as an academic group project by a 4-person engineering team. While the final repository was published here, the system was a collaborative effort:
+
+* **Satish Kudare** (*Backend & ML Integration*) 
+* **Shreyas R Achar** (*Network Data Collection*)
+* **Shashank Gowda** (*Frontend UI/UX*)
+* **Sujan G E** (*Documentation & Testing*)
