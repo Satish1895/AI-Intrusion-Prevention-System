@@ -1,6 +1,6 @@
 # 🛡️ Distributed AI Intrusion Prevention System (IPS)
 
-This project is a real-time network security solution that utilizes **XGBoost** machine learning to detect and automatically mitigate cyber threats. It features a distributed microservices architecture using **MQTT** for communication and a live **Flask-SocketIO** dashboard for visualization.
+This project is a real-time network threat detection prototype that utilizes **XGBoost** machine learning to classify simulated traffic and emit automated MQTT block commands. It features an event-driven architecture using **MQTT** for communication and a live **Flask-SocketIO** dashboard for visualization.
 
 
 
@@ -16,7 +16,7 @@ This project is a real-time network security solution that utilizes **XGBoost** 
 ### 2. Setup & Installation
 ```bash
 # Clone the repository
-git clone [https://github.com/Satish1895/AI-Intrusion-Prevention-System.git](https://github.com/Satish1895/AI-Intrusion-Prevention-System.git)
+git clone https://github.com/Satish1895/AI-Intrusion-Prevention-System.git
 cd AI-Intrusion-Prevention-System
 
 # Create a virtual environment
@@ -49,8 +49,10 @@ Launch the backbone of the system on your main machine:
 
 ### 2. Start the Remote Sensor (Second Device)
 On your second device (or a separate terminal pointing to the Laptop's IP):
-* **Update IP:** Change `BROKER = "127.0.0.1"` to your laptop's Local IP in `traffic_simulator.py`.
+* **Update Broker IP:** Set `MQTT_BROKER` (or update `BROKER` in `interactive_attacker.py`) to your primary laptop's local IP (defaults to `127.0.0.1` for single-machine demos).
 * **Run Simulation:** `python interactive_attacker.py`
+
+> **Dataset Note:** Pre-trained artifacts (`scaler.pkl`, `models/xgboost_model.pkl`, `models/label_encoder.pkl`, `models/selected_features.pkl`) are included so you can run the live demo immediately. The files under `data/` are empty placeholders; download the NSL-KDD `KDDTrain+.txt` and `KDDTest+.txt` datasets into `data/` before re-running `preprocessing.py` and `train_model.py`.
 
 ### 3. Observe the Prevention Flow
 1. **Detection:** As the simulator sends packets, the **XGBoost Engine** classifies them in real-time.

@@ -1,3 +1,4 @@
+import os
 import paho.mqtt.client as mqtt
 import json
 import time
@@ -6,17 +7,20 @@ import sys
 import threading
 
 # --- CONFIGURATION ---
-# Use the Laptop IP you found earlier
-BROKER = "10.63.11.219" 
-PORT = 1883
+# Set MQTT_BROKER env var to your server's LAN IP for multi-device demos
+BROKER = os.getenv("MQTT_BROKER", "127.0.0.1")
+PORT = int(os.getenv("MQTT_PORT", "1883"))
 
 TOPIC = "network/traffic"
 CONTROL_TOPIC = "network/control"
 MY_IP = "10.10.10.50" 
 BLOCKED = False
 
-# FIX FOR PAHO 2.0+
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, "Live_Attacker_Device")
+# Support both paho-mqtt 1.x and 2.x
+if hasattr(mqtt, "CallbackAPIVersion"):
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="Live_Attacker_Device")
+else:
+    client = mqtt.Client(client_id="Live_Attacker_Device")
 
 def on_connect(client, userdata, flags, rc, properties=None):
     if rc == 0:
@@ -158,7 +162,7 @@ def run_attack(attack_type, duration):
         
         if attack_type == "DoS": 
             pkt = generate_dos()
-            delay = 0.01 # 1000 pkts/sec (Fast but safe for Demo)
+            delay = 0.01 # ~100 pkts/sec (Fast but safe for Demo)
         elif attack_type == "Probe": 
             pkt = generate_probe()
             delay = 0.05

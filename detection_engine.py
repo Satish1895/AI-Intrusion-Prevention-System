@@ -1,9 +1,9 @@
+import os
 import paho.mqtt.client as mqtt
 import json
 import pandas as pd
 import joblib
 from datetime import datetime
-import csv
 import threading
 import time
 
@@ -21,7 +21,11 @@ try:
     # 3. Load Preprocessing Tools
     scaler = joblib.load('scaler.pkl')
     selected_features = joblib.load('models/selected_features.pkl')
-    feature_names = joblib.load('feature_names.pkl')
+    feature_names = (
+        joblib.load('feature_names.pkl')
+        if os.path.exists('feature_names.pkl')
+        else selected_features
+    )
     
     print("✅ XGBoost Engine loaded successfully.")
 except FileNotFoundError as e:
@@ -30,8 +34,8 @@ except FileNotFoundError as e:
     exit()
 
 # --- MQTT Configuration ---
-BROKER = "127.0.0.1" 
-PORT = 1883
+BROKER = os.getenv("MQTT_BROKER", "127.0.0.1")
+PORT = int(os.getenv("MQTT_PORT", "1883"))
 
 # Topics
 SUBSCRIBE_TOPIC = "network/traffic"
@@ -79,7 +83,7 @@ def preprocess_message(data):
     
     return df_selected
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties=None):
     print(f"Connected to MQTT broker with code: {rc}")
     client.subscribe(SUBSCRIBE_TOPIC)
 
@@ -141,8 +145,13 @@ def on_message(client, userdata, msg):
         print(f"Error processing message: {e}")
 
 # --- Main Execution ---
+def create_mqtt_client(client_id):
+    if hasattr(mqtt, "CallbackAPIVersion"):
+        return mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
+    return mqtt.Client(client_id=client_id)
+
 if __name__ == "__main__":
-    client = mqtt.Client("DetectionEngine")
+    client = create_mqtt_client("DetectionEngine")
     client.on_connect = on_connect
     client.on_message = on_message
 

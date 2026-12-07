@@ -1,3 +1,4 @@
+import os
 from flask import Flask, render_template
 from flask_socketio import SocketIO
 import paho.mqtt.client as mqtt
@@ -6,14 +7,14 @@ import threading
 
 # --- Flask and SocketIO Setup ---
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key'
+app.config['SECRET_KEY'] = os.getenv('FLASK_SECRET_KEY', 'dev-secret-key')
 # cors_allowed_origins="*" ensures your phone can connect to the dashboard UI
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 # --- MQTT Configuration ---
-# Since the Dashboard runs on the SAME laptop as the Broker, we use localhost.
-MQTT_BROKER = "127.0.0.1"
-MQTT_PORT = 1883
+# Since the Dashboard runs on the SAME laptop as the Broker, we use localhost by default.
+MQTT_BROKER = os.getenv("MQTT_BROKER", "127.0.0.1")
+MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 MQTT_CLIENT_ID = "dashboard_listener_v3"
 
 # --- TOPICS (CRITICAL UPDATE) ---
@@ -31,7 +32,7 @@ blocked_devices = [] # Stores list of blocked IPs
 
 # --- Paho-MQTT Functions ---
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties=None):
     """Callback for when the client connects to the broker."""
     if rc == 0:
         print("✅ Dashboard: Connected to MQTT broker")
@@ -75,7 +76,10 @@ def on_message(client, userdata, msg):
 
 def start_mqtt_client():
     """Starts the Paho-MQTT client in a background thread."""
-    client = mqtt.Client(client_id=MQTT_CLIENT_ID)
+    if hasattr(mqtt, "CallbackAPIVersion"):
+        client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=MQTT_CLIENT_ID)
+    else:
+        client = mqtt.Client(client_id=MQTT_CLIENT_ID)
     client.on_connect = on_connect
     client.on_message = on_message
     
